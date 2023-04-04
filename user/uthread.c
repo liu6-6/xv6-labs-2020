@@ -9,17 +9,21 @@
 
 #define STACK_SIZE  8192
 #define MAX_THREAD  4
+#define REG_SIZE    20
 
 
 struct thread {
   char       stack[STACK_SIZE]; /* the thread's stack */
   int        state;             /* FREE, RUNNING, RUNNABLE */
-
+  uint64     reg[REG_SIZE];
 };
 struct thread all_thread[MAX_THREAD];
 struct thread *current_thread;
 extern void thread_switch(uint64, uint64);
-              
+// extern void thread_switch(uint64, uint64, uint64, uint64);
+
+
+
 void 
 thread_init(void)
 {
@@ -63,6 +67,9 @@ thread_schedule(void)
      * Invoke thread_switch to switch from t to next_thread:
      * thread_switch(??, ??);
      */
+    thread_switch((uint64)&t->reg, (uint64)&next_thread->reg);
+    // thread_switch((uint64)&t->reg, (uint64)&next_thread->reg, (uint64)&t->state, (uint64)&next_thread->state);
+    
   } else
     next_thread = 0;
 }
@@ -77,6 +84,8 @@ thread_create(void (*func)())
   }
   t->state = RUNNABLE;
   // YOUR CODE HERE
+  t->reg[0] = (uint64)func; // set ra for initialization
+  t->reg[1] = (uint64)&t->stack[STACK_SIZE - 8 - 1];// set a stack for running thread
 }
 
 void 
